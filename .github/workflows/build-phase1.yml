@@ -1,0 +1,39 @@
+name: Build TileSolver Phase 1 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'TileSolver-Phase1-AndroidStudio.zip'
+      - '.github/workflows/build-phase1.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip -q TileSolver-Phase1-AndroidStudio.zip -d project
+          find project -name gradlew -type f
+
+      - name: Build debug APK
+        run: |
+          cd "$(dirname "$(find project -name gradlew -type f | head -n 1)")"
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TileSolver-Phase1-APK
+          path: project/**/build/outputs/apk/debug/*.apk
